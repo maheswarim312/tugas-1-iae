@@ -211,7 +211,10 @@ document.addEventListener("DOMContentLoaded", function () {
   searchInput.addEventListener("keypress", function (e) {
     if (e.key === "Enter") {
       const query = this.value.trim();
-      if (query) displayNews(query);
+      if (query) {
+        // Redirect ke halaman cari dengan query parameter
+        window.location.href = `cari.html?q=${encodeURIComponent(query)}`;
+      }
     }
   });
 });
@@ -317,4 +320,16 @@ function updateBookmarkUI() {
             button.classList.remove('saved');
         }
     });
+}
+
+// Fungsi untuk extract query parameter dari URL
+function getQueryParam(param) {
+  const urlParams = new URLSearchParams(window.location.search);
+  return urlParams.get(param);
+}
+
+// Fungsi untuk set kategori dari halaman lain
+function setCategory(category) {
+  currentCategory = category;
+  displayNews();
 }

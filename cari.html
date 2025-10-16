@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cari Berita - The Daily</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .search-filters {
+            background-color: #ffffff;
+            padding: 25px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .filter-section {
+            margin-bottom: 20px;
+        }
+
+        .filter-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .filter-label {
+            font-size: 0.875rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #1a1a1a;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .filter-input, .filter-select {
+            width: 100%;
+            border: 1px solid #d0d0d0;
+            border-radius: 4px;
+            padding: 10px 12px;
+            font-size: 0.875rem;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            transition: border-color 0.2s;
+        }
+
+        .filter-input:focus, .filter-select:focus {
+            border-color: #1a1a1a;
+            box-shadow: none;
+            outline: none;
+        }
+
+        .filter-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        @media (max-width: 768px) {
+            .filter-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .btn-search-apply {
+            background-color: #1a1a1a;
+            color: #ffffff;
+            border: none;
+            padding: 12px 30px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            width: 100%;
+        }
+
+        .btn-search-apply:hover {
+            background-color: #000;
+            color: #ffffff;
+            text-decoration: none;
+        }
+
+        .btn-reset {
+            background-color: #f0f0f0;
+            color: #1a1a1a;
+            border: 1px solid #d0d0d0;
+            padding: 12px 30px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .btn-reset:hover {
+            background-color: #e0e0e0;
+        }
+
+        .search-results {
+            margin-top: 40px;
+        }
+
+        .results-info {
+            font-size: 0.875rem;
+            color: #666;
+            margin-bottom: 25px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+
+        .search-result-card {
+            background-color: #ffffff;
+            margin-bottom: 25px;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 20px;
+            transition: box-shadow 0.2s;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .search-result-card:hover {
+            box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+        }
+
+        .search-result-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 4px;
+        }
+
+        .search-result-content {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .search-result-category {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #666;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .search-result-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            line-height: 1.3;
+            margin-bottom: 10px;
+            color: #1a1a1a;
+        }
+
+        .search-result-description {
+            font-size: 0.95rem;
+            color: #4a4a4a;
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        .search-result-meta {
+            font-size: 0.75rem;
+            color: #999;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+
+        .search-result-bookmark {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+        }
+
+        .pagination-container {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 40px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+
+        .pagination-btn {
+            background-color: #ffffff;
+            border: 1px solid #d0d0d0;
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 600;
+            transition: all 0.2s;
+            color: #1a1a1a;
+        }
+
+        .pagination-btn:hover {
+            background-color: #f0f0f0;
+        }
+
+        .pagination-btn.active {
+            background-color: #1a1a1a;
+            color: #ffffff;
+            border-color: #1a1a1a;
+        }
+
+        .pagination-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+
+        @media (max-width: 768px) {
+            .search-result-card {
+                grid-template-columns: 1fr;
+            }
+
+            .search-result-image {
+                height: 250px;
+            }
+
+            .search-result-title {
+                font-size: 1.1rem;
+            }
+        }
+
+        .search-page-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: #1a1a1a;
+        }
+
+        .search-page-subtitle {
+            font-size: 0.95rem;
+            color: #666;
+            margin-bottom: 30px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="main-container">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <a href="index.html" class="site-title text-decoration-none">The Daily</a>
+                    <div class="site-tagline">Berita Terkini dan Terpercaya</div>
+                </div>
+                <div class="current-date" id="current-date"></div>
+                <div id="weather-container" class="mt-2"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="nav-categories">
+        <div class="main-container">
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="d-flex gap-2 flex-wrap">
+                    <a href="index.html" class="nav-link">Utama</a>
+                    <a href="index.html" onclick="event.preventDefault(); setCategory('business')" class="nav-link">Bisnis</a>
+                    <a href="index.html" onclick="event.preventDefault(); setCategory('technology')" class="nav-link">Teknologi</a>
+                    <a href="index.html" onclick="event.preventDefault(); setCategory('entertainment')" class="nav-link">Hiburan</a>
+                    <a href="index.html" onclick="event.preventDefault(); setCategory('sports')" class="nav-link">Olahraga</a>
+                    <a href="index.html" onclick="event.preventDefault(); setCategory('science')" class="nav-link">Sains</a>
+                    <a href="index.html" onclick="event.preventDefault(); setCategory('health')" class="nav-link">Kesehatan</a>
+                    <a href="tersimpan.html" class="nav-link">Tersimpan</a>
+                </div>
+                <div class="search-container d-none d-md-block">
+                    <input type="text" class="form-control search-input" id="mobile-search" placeholder="Cari berita...">
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main style="padding-top: 40px;">
+        <div class="main-container">
+            <div class="search-page-title">Pencarian Berita Lanjutan</div>
+            <div class="search-page-subtitle">Cari, filter, dan urutkan berita sesuai preferensi Anda</div>
+
+            <!-- Filter Section -->
+            <div class="search-filters">
+                <div class="filter-section">
+                    <label class="filter-label">Kata Kunci</label>
+                    <input type="text" class="filter-input" id="search-keyword" placeholder="Masukkan kata kunci...">
+                </div>
+
+                <div class="filter-row">
+                    <div class="filter-section">
+                        <label class="filter-label">Kategori</label>
+                        <select class="filter-select" id="search-category">
+                            <option value="">Semua Kategori</option>
+                            <option value="business">Bisnis</option>
+                            <option value="entertainment">Hiburan</option>
+                            <option value="general">Umum</option>
+                            <option value="health">Kesehatan</option>
+                            <option value="science">Sains</option>
+                            <option value="sports">Olahraga</option>
+                            <option value="technology">Teknologi</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-section">
+                        <label class="filter-label">Urutkan Berdasarkan</label>
+                        <select class="filter-select" id="search-sortby">
+                            <option value="publishedAt">Terbaru</option>
+                            <option value="relevancy">Relevansi</option>
+                            <option value="popularity">Populeritas</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="filter-row">
+                    <div class="filter-section">
+                        <label class="filter-label">Bahasa</label>
+                        <select class="filter-select" id="search-language">
+                            <option value="en">English</option>
+                            <option value="id">Indonesia</option>
+                            <option value="ar">Arabic</option>
+                            <option value="de">German</option>
+                            <option value="es">Spanish</option>
+                            <option value="fr">French</option>
+                            <option value="it">Italian</option>
+                            <option value="nl">Dutch</option>
+                            <option value="pt">Portuguese</option>
+                            <option value="ru">Russian</option>
+                            <option value="sv">Swedish</option>
+                            <option value="zh">Chinese</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-section">
+                        <label class="filter-label">Hasil Per Halaman</label>
+                        <select class="filter-select" id="search-pagesize">
+                            <option value="10">10 Artikel</option>
+                            <option value="20">20 Artikel</option>
+                            <option value="50">50 Artikel</option>
+                            <option value="100">100 Artikel</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button class="btn-search-apply" onclick="performSearch()">Cari Berita</button>
+                <button class="btn-reset" onclick="resetFilters()">Reset Filter</button>
+            </div>
+
+            <!-- Search Results -->
+            <div class="search-results" id="search-results" style="display: none;">
+                <div class="results-info" id="results-info"></div>
+                <div id="search-articles"></div>
+                <div class="pagination-container" id="pagination-container"></div>
+            </div>
+
+            <!-- No Results / Initial State -->
+            <div class="no-results" id="initial-state">
+                Gunakan form di atas untuk mencari berita
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="script.js"></script>
+    <script>
+        let currentPage = 1;
+        let totalResults = 0;
+        let searchResults = [];
+        let pageSize = 10;
+
+        function performSearch() {
+            currentPage = 1;
+            fetchSearchResults();
+        }
+
+        async function fetchSearchResults() {
+            try {
+                const keyword = document.getElementById('search-keyword').value.trim();
+                const category = document.getElementById('search-category').value;
+                const sortby = document.getElementById('search-sortby').value;
+                const language = document.getElementById('search-language').value;
+                pageSize = parseInt(document.getElementById('search-pagesize').value);
+
+                if (!keyword && !category) {
+                    alert('Masukkan kata kunci atau pilih kategori');
+                    return;
+                }
+
+                document.getElementById('search-articles').innerHTML = '<div class="loading">Memuat berita...</div>';
+                document.getElementById('initial-state').style.display = 'none';
+                document.getElementById('search-results').style.display = 'block';
+
+                let apiUrl;
+
+                if (keyword) {
+                    apiUrl = `https://newsapi.org/v2/everything?q=${encodeURIComponent(keyword)}&language=${language}&sortBy=${sortby}&page=${currentPage}&pageSize=${pageSize}&apiKey=${apiKey}`;
+                } else {
+                    apiUrl = `https://newsapi.org/v2/top-headlines?category=${category}&language=${language}&page=${currentPage}&pageSize=${pageSize}&apiKey=${apiKey}`;
+                }
+
+                const response = await fetch(apiUrl);
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+
+                const data = await response.json();
+                
+                if (data.status !== 'ok') {
+                    throw new Error(data.message || 'API Error');
+                }
+
+                searchResults = data.articles.filter(
+                    article => article.urlToImage && article.title !== "[Removed]" && article.description
+                );
+
+                totalResults = data.totalResults;
+                displaySearchResults();
+                displayPagination();
+                updateResultsInfo();
+
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('search-articles').innerHTML = '<div class="loading">Gagal memuat berita. Silakan coba lagi.</div>';
+            }
+        }
+
+        function displaySearchResults() {
+            const container = document.getElementById('search-articles');
+            
+            if (searchResults.length === 0) {
+                container.innerHTML = '<div class="no-results">Tidak ada hasil untuk pencarian ini</div>';
+                return;
+            }
+
+            container.innerHTML = searchResults.map((article, index) => `
+                <div class="search-result-card" onclick="showSearchNewsDetail(${index})">
+                    <img src="${article.urlToImage}" alt="${article.title}" class="search-result-image">
+                    <div class="search-result-content">
+                        <div>
+                            <div class="search-result-category">${article.source.name}</div>
+                            <h3 class="search-result-title">${article.title}</h3>
+                            <p class="search-result-description">${article.description}</p>
+                        </div>
+                        <div class="search-result-meta">${formatDate(article.publishedAt)}</div>
+                    </div>
+                    <button class="bookmark-btn search-result-bookmark" data-article="${article.url}" onclick="toggleSearchBookmark(event, '${article.url}')">
+                        <svg viewBox="0 0 24 24"><path d="M17,3H7A2,2 0 0,0 5,5V21L12,18L19,21V5C19,3.89 18.1,3 17,3Z"></path></svg>
+                    </button>
+                </div>
+            `).join('');
+
+            updateSearchBookmarkUI();
+        }
+
+        function displayPagination() {
+            const totalPages = Math.ceil(totalResults / pageSize);
+            const container = document.getElementById('pagination-container');
+            
+            if (totalPages <= 1) {
+                container.innerHTML = '';
+                return;
+            }
+
+            let html = '';
+            
+            if (currentPage > 1) {
+                html += `<button class="pagination-btn" onclick="goToPage(${currentPage - 1})">← Sebelumnya</button>`;
+            }
+
+            const startPage = Math.max(1, currentPage - 2);
+            const endPage = Math.min(totalPages, currentPage + 2);
+
+            if (startPage > 1) {
+                html += `<button class="pagination-btn" onclick="goToPage(1)">1</button>`;
+                if (startPage > 2) html += `<span style="display: flex; align-items: center; padding: 0 5px;">...</span>`;
+            }
+
+            for (let i = startPage; i <= endPage; i++) {
+                html += `<button class="pagination-btn ${i === currentPage ? 'active' : ''}" onclick="goToPage(${i})">${i}</button>`;
+            }
+
+            if (endPage < totalPages) {
+                if (endPage < totalPages - 1) html += `<span style="display: flex; align-items: center; padding: 0 5px;">...</span>`;
+                html += `<button class="pagination-btn" onclick="goToPage(${totalPages})">${totalPages}</button>`;
+            }
+
+            if (currentPage < totalPages) {
+                html += `<button class="pagination-btn" onclick="goToPage(${currentPage + 1})">Berikutnya →</button>`;
+            }
+
+            container.innerHTML = html;
+        }
+
+        function goToPage(page) {
+            currentPage = page;
+            window.scrollTo(0, 0);
+            fetchSearchResults();
+        }
+
+        function updateResultsInfo() {
+            const info = document.getElementById('results-info');
+            const startResult = (currentPage - 1) * pageSize + 1;
+            const endResult = Math.min(currentPage * pageSize, totalResults);
+            info.textContent = `Menampilkan ${startResult}-${endResult} dari ${totalResults} hasil`;
+        }
+
+        function resetFilters() {
+            document.getElementById('search-keyword').value = '';
+            document.getElementById('search-category').value = '';
+            document.getElementById('search-sortby').value = 'publishedAt';
+            document.getElementById('search-language').value = 'en';
+            document.getElementById('search-pagesize').value = '10';
+            document.getElementById('search-results').style.display = 'none';
+            document.getElementById('initial-state').style.display = 'block';
+            document.getElementById('search-articles').innerHTML = '';
+            document.getElementById('pagination-container').innerHTML = '';
+            currentPage = 1;
+        }
+
+        function showSearchNewsDetail(resultIndex) {
+            const article = searchResults[resultIndex];
+            const modalHTML = `
+                <div id="news-detail-modal" class="news-modal" onclick="closeNewsDetail(event)">
+                    <div class="news-modal-content" onclick="event.stopPropagation()">
+                        <div class="news-modal-header">
+                            <button class="news-modal-close" onclick="closeNewsDetail()">&times;</button>
+                        </div>
+                        <div class="news-modal-body">
+                            <img src="${article.urlToImage}" class="news-modal-image" alt="${article.title}">
+                            <div class="news-modal-info">
+                                <div class="news-modal-category">${article.source.name}</div>
+                                <h1 class="news-modal-title">${article.title}</h1>
+                                <div class="news-modal-meta">${formatDate(article.publishedAt)}</div>
+                                <p class="news-modal-description">${article.description || 'Tidak ada deskripsi tersedia.'}</p>
+                                <div class="news-modal-actions">
+                                    <button class="btn-read-more" onclick="window.open('${article.url}', '_blank')">
+                                        Baca Selengkapnya di Sumber Asli
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.insertAdjacentHTML('beforeend', modalHTML);
+            document.body.style.overflow = 'hidden';
+        }
+
+        function toggleSearchBookmark(event, articleUrl) {
+            event.stopPropagation();
+            
+            const article = searchResults.find(a => a.url === articleUrl);
+            if (!article) return;
+
+            let savedNews = JSON.parse(localStorage.getItem('savedNews')) || [];
+            const existingIndex = savedNews.findIndex(news => news.url === article.url);
+
+            if (existingIndex > -1) {
+                savedNews.splice(existingIndex, 1);
+            } else {
+                savedNews.push(article);
+            }
+
+            localStorage.setItem('savedNews', JSON.stringify(savedNews));
+            updateSearchBookmarkUI();
+        }
+
+        function updateSearchBookmarkUI() {
+            let savedNews = JSON.parse(localStorage.getItem('savedNews')) || [];
+            const bookmarkButtons = document.querySelectorAll('.search-result-bookmark');
+
+            bookmarkButtons.forEach(button => {
+                const articleUrl = button.dataset.article;
+                const isSaved = savedNews.some(news => news.url === articleUrl);
+                
+                if (isSaved) {
+                    button.classList.add('saved');
+                } else {
+                    button.classList.remove('saved');
+                }
+            });
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            displayCurrentDate();
+            displayWeather();
+
+            const mobileSearch = document.getElementById('mobile-search');
+            mobileSearch.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    document.getElementById('search-keyword').value = this.value.trim();
+                    performSearch();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
